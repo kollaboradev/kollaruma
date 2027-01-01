@@ -51,6 +51,8 @@ Bagan akun lengkap ada di [docs/COA.md](docs/COA.md).
 
 Kebutuhan: Docker Engine dengan plugin Compose 2.20.2 atau lebih baru.
 
+Memakai Easypanel? Ikuti [Deploy di Easypanel](#deploy-di-easypanel).
+
 ```bash
 git clone <alamat-repo> kollaruma && cd kollaruma
 cp .env.example .env
@@ -96,6 +98,151 @@ Sebelum menerima pelanggan: aktifkan enkripsi disk di server, salin folder backu
 ### Memasang di iPhone
 
 Buka alamatnya di Safari, tekan Bagikan, lalu pilih **Tambah ke Layar Utama**.
+
+## Deploy di Easypanel
+
+Pakai layanan jenis **Compose**, bukan App, karena kollaruma terdiri dari beberapa kontainer: halaman web, migrasi, proses harian, PostgreSQL, dan backup. Nama menu di bawah mengikuti [dokumentasi Easypanel](https://easypanel.io/docs/services/compose) dan bisa sedikit berbeda menurut versinya.
+
+### Yang disiapkan
+
+- Server dengan Easypanel terpasang, RAM minimal 2 GB, dan port 80 serta 443 terbuka.
+- Domain atau subdomain dengan DNS record `A` ke IP server, misalnya `keuangan.domainanda.com`.
+- Akun SMTP untuk mengirim email verifikasi, undangan, dan reset kata sandi.
+- Lima kata sandi berbeda. Jalankan perintah ini lima kali di terminal server, lalu simpan hasilnya di pengelola kata sandi:
+
+```bash
+openssl rand -hex 24
+```
+
+### Langkah deploy
+
+1. **Buat project** di Easypanel, misalnya `kollaruma`, lalu pilih **New Service > Compose**.
+2. **Isi sumber kode** dengan pilihan **Git**:
+
+   | Kolom | Isi |
+   | --- | --- |
+   | Repository URL | `https://github.com/kollaboradev/kollaruma.git` |
+   | Branch | `main` |
+   | Build Path | `/` |
+   | Docker Compose File | `compose.yaml` |
+
+3. **Isi environment**: tempel [isi env di bawah](#isi-env-untuk-easypanel), lengkapi nilainya, lalu **aktifkan Create .env file**. Tanpa pilihan ini deploy gagal, karena `compose.yaml` membaca berkas `.env`.
+4. **Tekan Deploy.** Build pertama perlu beberapa menit. Peringatan tentang `ports` wajar: port itu hanya terbuka di `127.0.0.1`. Pastikan saja `APP_PORT` belum dipakai aplikasi lain.
+5. **Tambahkan domain**:
+
+   | Kolom | Isi |
+   | --- | --- |
+   | Host | `keuangan.domainanda.com` |
+   | Compose service | `app` |
+   | Port | `80` (port di dalam kontainer, bukan `APP_PORT`) |
+   | Protokol ke kontainer | HTTP |
+   | HTTPS | Aktif, sertifikat Let's Encrypt |
+
+6. **Periksa hasilnya**: `https://keuangan.domainanda.com/up` harus terbuka tanpa kesalahan. Kontainer `migrate` memang berhenti setelah tabel selesai dibuat. Kontainer `app`, `scheduler`, `db`, dan `backup` harus tetap berjalan.
+7. **Masuk** dengan `ADMIN_EMAIL` dan `ADMIN_PASSWORD`, atau daftar dari aplikasi. Setelah berhasil masuk, ganti kata sandinya dan kosongkan `ADMIN_PASSWORD` di environment.
+
+### Isi env untuk Easypanel
+
+Ganti semua nilai berawalan `GANTI_` dan alamat `domainanda.com`. Baris lain boleh dibiarkan. Isi rahasianya hanya di Easypanel, jangan di GitHub.
+
+```dotenv
+# Aplikasi
+APP_NAME="kollaruma"
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=
+APP_URL=https://keuangan.domainanda.com
+APP_TIMEZONE=Asia/Jakarta
+APP_BIND=127.0.0.1
+APP_PORT=8080
+
+# Akun pertama
+ADMIN_NAME="GANTI_NAMA"
+ADMIN_EMAIL=GANTI_EMAIL
+ADMIN_PASSWORD='GANTI_MINIMAL_8_KARAKTER'
+ALLOW_REGISTRATION=true
+
+# Email
+MAIL_MAILER=smtp
+MAIL_HOST=GANTI_HOST_SMTP
+MAIL_PORT=587
+MAIL_USERNAME=GANTI_USER_SMTP
+MAIL_PASSWORD='GANTI_SANDI_SMTP'
+MAIL_FROM_ADDRESS=noreply@domainanda.com
+MAIL_FROM_NAME="kollaruma"
+
+# Database
+COMPOSE_PROFILES=db
+DB_CONNECTION=pgsql
+DB_HOST=db
+DB_PORT=5432
+DB_DATABASE=kollaruma
+DB_USERNAME=kollaruma_app
+DB_PASSWORD=GANTI_SANDI_1
+DB_OWNER_USERNAME=kollaruma_owner
+DB_OWNER_PASSWORD=GANTI_SANDI_2
+DB_WORKER_USERNAME=kollaruma_worker
+DB_WORKER_PASSWORD=GANTI_SANDI_3
+DB_ROOT_PASSWORD=GANTI_SANDI_4
+
+# Backup
+BACKUP_PASSWORD=GANTI_SANDI_5
+BACKUP_DIR=/var/backups/kollaruma
+
+# HTTPS dan sesi
+FORCE_HTTPS=true
+SESSION_SECURE_COOKIE=true
+TRUSTED_PROXIES=*
+SESSION_DRIVER=database
+SESSION_LIFETIME=10080
+SESSION_ENCRYPT=true
+CACHE_STORE=database
+QUEUE_CONNECTION=sync
+LOG_CHANNEL=stderr
+LOG_LEVEL=warning
+```
+
+| Variabel | Wajib | Keterangan |
+| --- | --- | --- |
+| `APP_URL` | Ya | Alamat lengkap dengan `https://`, sama dengan domain di langkah 5 |
+| `DB_PASSWORD`, `DB_OWNER_PASSWORD`, `DB_WORKER_PASSWORD`, `DB_ROOT_PASSWORD` | Ya | Empat kata sandi berbeda, huruf dan angka saja |
+| `BACKUP_PASSWORD` | Ya | Tanpa ini backup tidak bisa dibuka. Simpan juga di luar server |
+| `MAIL_*` | Ya | Tanpa SMTP, verifikasi, undangan, dan reset kata sandi tidak terkirim |
+| `COMPOSE_PROFILES`, `DB_HOST` | Ya | Biarkan `db` agar PostgreSQL dan backup bawaan menyala |
+| `FORCE_HTTPS`, `SESSION_SECURE_COOKIE` | Ya | `true`, karena HTTPS ditangani Easypanel |
+| `BACKUP_DIR` | Disarankan | Alamat folder di server, di luar folder kode, supaya tidak ikut terhapus saat deploy ulang |
+| `APP_BIND` | Disarankan | Biarkan `127.0.0.1`. Nilai lain membuka aplikasi tanpa HTTPS dan membuat `TRUSTED_PROXIES=*` tidak aman |
+| `APP_PORT` | Disarankan | Ganti, misalnya `8085`, bila `8080` sudah dipakai |
+| `ADMIN_*` | Opsional | Akun pertama yang emailnya langsung terverifikasi |
+| `ALLOW_REGISTRATION` | Opsional | `false` bila hanya orang yang diundang yang boleh membuat akun |
+| `APP_KEY` | Opsional | Kosong berarti dibuat otomatis dan disimpan di volume `storage` |
+
+Tanda kutip tunggal pada kata sandi SMTP dan admin menjaga karakter seperti `$` dan `#` tetap utuh. Variabel lain, termasuk harga pasar dan penjelasan AI, ada di [Pengaturan `.env`](#pengaturan-env).
+
+### Setelah berjalan
+
+- **Mengubah env**: simpan, lalu tekan Deploy lagi. Jangan mengganti kata sandi `DB_*` dari sini, karena kata sandi itu hanya dipasang saat database pertama kali dibuat.
+- **Memperbarui aplikasi**: buat backup dulu, lalu tekan Deploy. Tabel diperbarui otomatis.
+- **Data** tersimpan di volume `dbdata` dan `storage`. Menghapus layanan di Easypanel bisa ikut menghapusnya, jadi salin backup ke luar server secara rutin.
+- **Menjalankan perintah** lewat SSH server. Cari nama kontainernya dulu:
+
+```bash
+docker ps --format '{{.Names}}' | grep kollaruma
+docker exec NAMA_KONTAINER_BACKUP bash /backup.sh buat
+docker exec NAMA_KONTAINER_APP php artisan finance:prices
+```
+
+### Bila ada masalah
+
+| Gejala | Yang diperiksa |
+| --- | --- |
+| `env file ... .env not found` | **Create .env file** belum aktif |
+| `Isi DB_..._PASSWORD di .env` atau `Isi BACKUP_PASSWORD di .env` | Variabel yang disebut masih kosong |
+| `port is already allocated` | Ganti `APP_PORT` |
+| `502` atau `504` saat membuka domain | Domain harus ke service `app` port `80`. Periksa juga log `app` dan `migrate` |
+| `password authentication failed` | Kata sandi `DB_*` berbeda dari saat database pertama dibuat. Kembalikan nilai lamanya |
+| Migrasi gagal terhubung ke database padahal `db` berjalan | Mungkin ada aplikasi lain dengan service bernama `db` di jaringan yang sama. Isi `DB_HOST` dengan nama lengkap kontainer database dari `docker ps` |
+| Email tidak terkirim | Periksa `MAIL_*` dan log `app`. Sebagian penyedia server memblokir port SMTP |
 
 ## Pengaturan `.env`
 
