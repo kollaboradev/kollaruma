@@ -15,6 +15,7 @@ Aplikasi pencatatan keuangan untuk banyak keluarga. Data setiap keluarga terpisa
 - **Bersama atau Pribadi**: rekening pribadi hanya terlihat pemiliknya, dan tidak masuk total keluarga kecuali diizinkan.
 - **Dashboard anak**: uang saku, transaksi, dan target tabungannya saja.
 - **Keamanan akun**: verifikasi email, verifikasi dua langkah, daftar perangkat, riwayat aktivitas, ekspor data, dan penghapusan akun.
+- **Tampilan siang dan malam**: tombol bulan atau matahari ada di sebelah nama aplikasi di menu, di samping sapaan Beranda pada HP, dan di halaman masuk. Pilihannya diingat di setiap perangkat.
 - **Sisa saldo**: muncul saat mencatat. Transaksi ditolak bila saldo tidak cukup, kecuali kartu kredit dan paylater. Transaksi rutin menunggu sampai saldonya cukup.
 - **Transaksi**: pemasukan, pengeluaran, dan transfer dengan biaya admin. Setiap transaksi bisa ditandai untuk siapa: rumah tangga, pribadi, istri, anak 1, anak 2, atau orang tua.
 - **Rekening**: bank, e-wallet, tunai, tabungan, serta kartu kredit dan paylater.
