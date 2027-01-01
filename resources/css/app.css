@@ -1,0 +1,212 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/montserrat';
+@import '@fontsource-variable/open-sans';
+@import '@fontsource-variable/roboto';
+
+@source '../views';
+@source '../js';
+@source '../../app/Support';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+    /* Montserrat untuk judul, angka utama, dan tombol. Open Sans untuk bacaan. Roboto untuk angka dan data. */
+    --font-sans: 'Open Sans Variable', 'Open Sans', system-ui, sans-serif;
+    --font-display: 'Montserrat Variable', Montserrat, system-ui, sans-serif;
+    --font-data: 'Roboto Variable', Roboto, system-ui, sans-serif;
+    /* Skala ukuran: keterangan 13, pendukung 15, bacaan 16, subjudul 19, lalu 22, 28, 34, 44, dan 56. */
+    --text-xs: 0.8125rem;
+    --text-xs--line-height: 1.4;
+    --text-sm: 0.9375rem;
+    --text-sm--line-height: 1.5;
+    --text-base: 1rem;
+    --text-base--line-height: 1.55;
+    --text-lg: 1.1875rem;
+    --text-lg--line-height: 1.4;
+    --text-xl: 1.375rem;
+    --text-xl--line-height: 1.3;
+    --text-2xl: clamp(1.5rem, 1.35rem + 0.65vw, 1.75rem);
+    --text-2xl--line-height: 1.25;
+    --text-3xl: clamp(1.75rem, 1.55rem + 0.85vw, 2.125rem);
+    --text-3xl--line-height: 1.2;
+    --text-4xl: 2.75rem;
+    --text-4xl--line-height: 1.1;
+    --text-5xl: 3.5rem;
+    --text-5xl--line-height: 1.1;
+    --color-page: var(--page);
+    --color-card: var(--card);
+    --color-raised: var(--raised);
+    --color-line: var(--line);
+    --color-ink: var(--ink);
+    --color-soft: var(--soft);
+    --color-accent: var(--accent);
+    --color-on-accent: var(--on-accent);
+    --color-accent-ink: var(--accent-ink);
+    --color-good: var(--good);
+    --color-bad: var(--bad);
+    --radius-card: 1.25rem;
+}
+
+/* Putih cerah, biru utama, hijau lime sebagai aksen, dan panel biru dongker. */
+:root {
+    color-scheme: light;
+    --page: #fafcff;
+    --card: #ffffff;
+    --raised: #eef3fd;
+    --line: #d9e2f0;
+    --ink: #0a1428;
+    --soft: #4c5b75;
+    --accent: #1d4ed8;
+    --accent-2: #2563eb;
+    --on-accent: #ffffff;
+    --accent-ink: #1d4ed8;
+    --good: #3f7a08;
+    --bad: #c2260c;
+    --series-in: #5c9a0a;
+    --series-out: #2563eb;
+    --hero: #0b1730;
+    --hero-2: #12305f;
+    --hero-ink: #ffffff;
+    --hero-soft: #b3c5e3;
+    --lime: #a3e635;
+    --cat-1: #2563eb;
+    --cat-2: #5c9a0a;
+    --cat-3: #9333ea;
+    --cat-4: #d97706;
+    --cat-5: #0891b2;
+    --cat-6: #a3b0c6;
+    --tint-a: rgb(163 230 53 / 0.16);
+    --tint-b: rgb(37 99 235 / 0.13);
+    --blue: #e0eaff;
+    --mint: #e4f6c8;
+    --lemon: #fff0c2;
+    --rose: #ffe0da;
+    --on-blue: #1d4ed8;
+    --on-mint: #33630a;
+    --on-lemon: #7a4a00;
+    --on-rose: #a3200a;
+}
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --page: #081022;
+    --card: #0f1d3a;
+    --raised: #182a4f;
+    --line: #22345c;
+    --ink: #f1f5fd;
+    --soft: #a9b8d4;
+    --accent: #2f66ea;
+    --accent-2: #3f78f5;
+    --on-accent: #ffffff;
+    --accent-ink: #a3e635;
+    --good: #a3e635;
+    --bad: #ff9a85;
+    --series-in: #65a30d;
+    --series-out: #4f7df0;
+    --hero: #10244a;
+    --hero-2: #173d7c;
+    --cat-1: #4f7df0;
+    --cat-2: #65a30d;
+    --cat-3: #a855f7;
+    --cat-4: #d97706;
+    --cat-5: #0891b2;
+    --cat-6: #64769b;
+    --tint-a: rgb(163 230 53 / 0.05);
+    --tint-b: rgb(37 99 235 / 0.16);
+    --blue: #16294f;
+    --mint: #1d3a1f;
+    --lemon: #33311f;
+    --rose: #3b2338;
+    --on-blue: #a9c6ff;
+    --on-mint: #bef264;
+    --on-lemon: #ffd98a;
+    --on-rose: #ffaea8;
+}
+
+@layer base {
+    html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+    body { @apply bg-page font-sans text-ink antialiased; }
+    /* Semburat tipis lime dan biru di sudut halaman. */
+    body::before {
+        content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+        background:
+            radial-gradient(60rem 40rem at 0% 100%, var(--tint-a), transparent 70%),
+            radial-gradient(60rem 40rem at 100% 0%, var(--tint-b), transparent 70%);
+    }
+    h1, h2, h3 { font-family: var(--font-display); }
+    h2 { font-size: 1.1875rem; line-height: 1.35; }
+    h3 { font-size: 1.0625rem; line-height: 1.4; }
+    .num, .tabular-nums, time { font-family: var(--font-data); }
+    .num:is(.text-xl, .text-2xl, .text-3xl, .text-4xl) { font-family: var(--font-display); }
+    h1, h2, h3 { text-wrap: balance; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button, [role='button'], summary, select, label:has(input[type='radio']) { cursor: pointer; }
+    [x-cloak] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) {
+        *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+}
+
+@layer components {
+    .card { @apply rounded-card border border-line bg-card p-4 sm:p-5; }
+    .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-display text-sm font-semibold whitespace-nowrap transition-colors; }
+    .btn-primary { @apply bg-accent text-on-accent hover:brightness-110; background-image: linear-gradient(135deg, var(--accent-2), var(--accent)); }
+    .hero { @apply rounded-card p-5 sm:p-6; color: var(--hero-ink); background: linear-gradient(150deg, var(--hero) 35%, var(--hero-2)); }
+    /* Warna bank atau penyedia dipakai di penandanya. */
+    .brand { @apply inline-flex shrink-0 items-center justify-center rounded-xl font-display text-[0.6875rem] font-bold; background: var(--brand); color: var(--brand-ink); }
+    .brand-logo { @apply overflow-hidden border border-line bg-white p-1; }
+    .brand-logo > img { @apply size-full object-contain; }
+    .provider-grid { @apply grid grid-cols-3 gap-2 sm:grid-cols-4; }
+    .provider { @apply flex min-w-0 flex-col items-center gap-1.5 rounded-xl border border-line bg-raised px-1.5 py-2.5 text-center text-xs font-semibold wrap-anywhere hover:border-accent; }
+    .chip { @apply inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 font-data text-xs font-medium whitespace-nowrap; }
+    .quick { @apply flex min-h-18 flex-col items-center justify-center gap-1.5 rounded-card border border-line bg-card px-1 text-[0.75rem] font-semibold hover:border-accent sm:min-w-26 sm:text-sm; }
+    .btn:disabled { @apply cursor-not-allowed opacity-50; }
+    .btn-quiet { @apply border border-line bg-card text-ink hover:bg-raised; }
+    .btn-danger { @apply border border-line text-bad hover:bg-raised; }
+    .icon-btn { @apply inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-soft transition-colors hover:bg-raised hover:text-ink; }
+    /* 16px mencegah Safari iPhone memperbesar halaman saat isian disentuh. */
+    .input { @apply block min-h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-raised px-3.5 text-base text-ink placeholder:text-soft; }
+    select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b7c99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; padding-right: 2.4rem; }
+    .label { @apply mb-1.5 block text-sm font-semibold; }
+    .hint { @apply mt-1.5 text-sm text-soft; }
+    .error { @apply mt-1.5 text-sm text-bad; }
+    .badge { @apply inline-flex shrink-0 items-center justify-center rounded-xl bg-raised text-soft; }
+    .bar { @apply h-1.5 overflow-hidden rounded-full bg-raised; }
+    .bar > i { @apply block h-full rounded-full; }
+    .pick { @apply flex min-h-11 items-center gap-2 rounded-xl border border-line bg-raised px-3 text-sm transition-colors has-checked:border-accent has-checked:bg-accent has-checked:font-semibold has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-accent; }
+    details[open] > summary .chev { transform: rotate(90deg); }
+    /* Pilihan rekening: nama, lalu saldonya lebih kecil dengan warna lain. */
+    .account-list { @apply grid max-h-72 grid-cols-2 gap-2 overflow-y-auto; }
+    .account { @apply min-h-13 min-w-0 rounded-xl border border-line bg-raised px-3 py-2 text-left hover:border-accent; }
+    .account[style] { border-left: 4px solid var(--brand); }
+    .account-on { @apply border-accent bg-card; box-shadow: inset 0 0 0 1px var(--accent); }
+    .pick-on { @apply border-accent bg-accent font-semibold text-on-accent; }
+    .table { @apply w-full text-sm; }
+    .table th { @apply pb-2 text-left font-semibold text-soft; }
+    .table td { @apply border-t border-line py-2.5; }
+    .table .r { @apply pl-3 text-right font-data whitespace-nowrap tabular-nums; }
+    .sheet { @apply w-full border-collapse text-sm; }
+    .sheet th { @apply border-b-2 border-line px-2 py-2 text-left align-bottom font-semibold text-soft; }
+    .sheet td { @apply border-b border-line px-2 py-1.5 align-top; }
+    .sheet .r { @apply text-right font-data whitespace-nowrap tabular-nums; }
+    .sheet .k-head td { @apply border-b-0 pt-5 font-display text-base font-bold; }
+    .sheet .k-sub td { @apply pt-3 font-semibold text-soft; }
+    .sheet .k-group td { @apply font-semibold; }
+    .sheet .k-total td { @apply font-semibold; }
+    .sheet .k-grand td { @apply border-y-2 bg-raised py-2 font-bold; }
+    .safe-b { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
+
+/* Cetak atau simpan PDF: hanya isi laporan, hitam di atas putih. */
+@media print {
+    @page { size: A4; margin: 14mm; }
+    :root, :root[data-theme='dark'] { color-scheme: light; --page: #fff; --card: #fff; --raised: #fff; --line: #c3cbd9; --ink: #000; --soft: #444; --accent-ink: #000; }
+    body::before { display: none; }
+    aside, nav, .no-print { display: none !important; }
+    main { margin: 0 !important; padding: 0 !important; max-width: none !important; transform: none !important; }
+    .card { border: 0; padding: 0; }
+    .sheet-wrap { overflow: visible !important; }
+    .sheet { font-size: 9pt; }
+    .sheet a { text-decoration: none; }
+    .sheet tr { break-inside: avoid; }
+    .sheet thead { display: table-header-group; }
+}

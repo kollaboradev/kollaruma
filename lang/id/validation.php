@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'after_or_equal' => ':Attribute harus sama dengan atau setelah :date.',
+    'array' => ':Attribute tidak valid.',
+    'before_or_equal' => ':Attribute tidak boleh di masa depan.',
+    'between' => ['numeric' => ':Attribute harus antara :min dan :max.', 'string' => ':Attribute harus :min sampai :max karakter.'],
+    'boolean' => ':Attribute tidak valid.',
+    'confirmed' => 'Pengulangan :attribute tidak sama.',
+    'current_password' => 'Kata sandi sekarang salah.',
+    'date_format' => 'Format :attribute tidak valid.',
+    'different' => ':Attribute harus berbeda dari :other.',
+    'email' => ':Attribute harus berupa alamat email yang benar.',
+    'exists' => ':Attribute tidak ditemukan.',
+    'gt' => ['numeric' => ':Attribute harus lebih dari :value.'],
+    'in' => ':Attribute tidak valid.',
+    'integer' => ':Attribute harus berupa bilangan bulat.',
+    'lte' => ['numeric' => ':Attribute tidak boleh lebih dari harga beli.'],
+    'max' => ['numeric' => ':Attribute terlalu besar.', 'string' => ':Attribute paling banyak :max karakter.'],
+    'min' => ['numeric' => ':Attribute paling sedikit :min.', 'string' => ':Attribute paling sedikit :min karakter.'],
+    'numeric' => ':Attribute harus berupa angka.',
+    'required' => ':Attribute harus diisi.',
+    'required_if' => ':Attribute harus diisi.',
+    'required_unless' => ':Attribute harus diisi.',
+    'string' => ':Attribute harus berupa teks.',
+    'unique' => ':Attribute sudah dipakai.',
+    'attributes' => ['name' => 'nama', 'email' => 'email', 'password' => 'kata sandi', 'account_id' => 'rekening', 'to_account_id' => 'rekening tujuan'],
+];

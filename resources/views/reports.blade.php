@@ -1,0 +1,21 @@
+@extends('layouts.app')
+@section('title', 'Laporan')
+@php
+    $chart = ['kind' => 'bar', 'symbol' => config('finance.symbol'), 'labels' => array_map(fn ($r) => $r->month->translatedFormat('M y'), $flow), 'series' => [
+        ['label' => 'Pemasukan', 'color' => '--series-in', 'data' => array_column($flow, 'income')], ['label' => 'Pengeluaran', 'color' => '--series-out', 'data' => array_column($flow, 'expense')]]];
+@endphp
+@section('content')
+<x-page title="Laporan">@allowed('reports.excel.all')<a class="btn btn-primary" href="{{ route('reports.excel.all') }}"><x-icon name="download" size="18" />Unduh semua (Excel)</a>@endallowed</x-page>
+@foreach (collect(App\Services\Accounting\Reports::LIST)->groupBy(3, true) as $title => $items)
+    <section class="mb-6"><h2 class="mb-2 font-semibold">{{ $title }}</h2><div class="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2">@foreach ($items as $slug => $r)<a href="{{ route('reports.show', $slug) }}" class="flex items-center gap-3 bg-card p-4 hover:bg-raised sm:last:odd:col-span-2"><span class="badge size-10"><x-icon :name="$r[2]" /></span><span class="min-w-0 flex-1"><span class="block font-semibold">{{ $r[0] }}</span><span class="block text-sm text-soft">{{ $r[1] }}</span></span><x-icon name="chevron-right" size="18" class="text-soft" /></a>@endforeach</div></section>
+@endforeach
+<h2 class="mb-2 text-lg font-semibold">Ringkasan</h2>
+<section class="card mb-6" aria-labelledby="cf"><div class="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 id="cf" class="font-semibold">Arus kas 12 bulan terakhir</h2><p class="flex gap-4 text-sm text-soft">@foreach ($chart['series'] as $s)<span class="flex items-center gap-1.5"><i class="size-2.5 rounded-full" style="background:var({{ $s['color'] }})"></i>{{ $s['label'] }}</span>@endforeach</p></div>
+    <div class="h-64"><canvas data-chart="{{ json_encode($chart) }}" role="img" aria-label="Grafik pemasukan dan pengeluaran per bulan"></canvas></div>
+    <details class="mt-3"><summary class="inline-flex min-h-8 items-center text-sm text-soft underline">Lihat tabel</summary><div class="overflow-x-auto"><table class="table mt-2"><thead><tr><th>Bulan</th><th class="r">Pemasukan</th><th class="r">Pengeluaran</th><th class="r">Selisih</th></tr></thead><tbody>@foreach (array_reverse($flow) as $r)<tr><td class="whitespace-nowrap">{{ $r->month->translatedFormat('M Y') }}</td><td class="r">{{ money($r->income) }}</td><td class="r">{{ money($r->expense) }}</td><td class="r">{{ money($r->income - $r->expense) }}</td></tr>@endforeach</tbody></table></div></details></section>
+<form class="mb-4 flex flex-wrap items-end gap-3"><div class="min-w-36 flex-1 sm:flex-none"><label class="label" for="from">Dari bulan</label><input class="input" type="month" id="from" name="from" value="{{ $from }}" required></div><div class="min-w-36 flex-1 sm:flex-none"><label class="label" for="to">Sampai bulan</label><input class="input" type="month" id="to" name="to" value="{{ $to }}" required></div><button class="btn btn-quiet min-h-12">Tampilkan</button></form>
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2">@foreach ([['Pengeluaran per kategori', $byCategory, '--series-out'], ['Pengeluaran untuk siapa', $byBeneficiary, '--series-out'], ['Sumber pemasukan', $byIncome, '--series-in']] as [$title, $rows, $color])
+    <section class="card"><div class="mb-4 flex justify-between gap-3"><h2 class="font-semibold">{{ $title }}</h2><span class="num font-semibold tabular-nums">{{ money($rows->sum('total')) }}</span></div>
+        @forelse ($rows as $r)<div class="mb-3.5 last:mb-0"><p class="mb-1.5 flex items-center gap-2 text-sm"><x-icon :name="$r->icon" size="16" class="text-soft" /><span class="min-w-0 flex-1 truncate">{{ $r->name }}</span><span class="text-soft tabular-nums">{{ round($r->total / $rows->sum('total') * 100) }}%</span><span class="num font-semibold tabular-nums">{{ money($r->total) }}</span></p><div class="bar"><i style="width:{{ round($r->total / $rows->max('total') * 100, 1) }}%;background:var({{ $color }})"></i></div></div>@empty<p class="text-soft">Belum ada data pada periode ini.</p>@endforelse</section>
+@endforeach</div>
+@endsection
