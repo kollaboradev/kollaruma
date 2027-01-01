@@ -63,6 +63,8 @@ Alpine.data('transaction', (state) => ({
 Alpine.store('sheet', { open: false });
 Alpine.data('themeToggle', () => ({
     theme: root.dataset.theme,
+    get label() { return this.theme === 'dark' ? 'Ganti ke tampilan siang' : 'Ganti ke tampilan malam'; },
+    sync() { this.theme = root.dataset.theme; },
     toggle() {
         this.theme = this.theme === 'dark' ? 'light' : 'dark';
         root.dataset.theme = this.theme;

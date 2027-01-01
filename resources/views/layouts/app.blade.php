@@ -36,9 +36,12 @@
     <div x-show="menu" x-cloak x-transition.opacity @click="menu = false" class="fixed inset-0 z-30 bg-black/60 lg:hidden"></div>
     <aside class="fixed inset-y-0 left-0 z-40 flex w-68 flex-col gap-1 overflow-y-auto border-r border-line bg-card p-4 transition-transform max-lg:invisible max-lg:-translate-x-full"
         :class="menu && 'max-lg:visible! max-lg:translate-x-0!'" style="padding-top:max(1rem,env(safe-area-inset-top))">
-        <a href="{{ route('dashboard') }}" class="mb-4 flex items-center gap-3 px-2 font-display text-lg font-bold tracking-tight">
-            <img src="/icons/icon.svg" alt="" class="size-9 rounded-xl">{{ config('app.name') }}
-        </a>
+        <div class="mb-4 flex items-center gap-2 pl-2">
+            <a href="{{ route('dashboard') }}" class="flex min-w-0 flex-1 items-center gap-3 font-display text-lg font-bold tracking-tight">
+                <img src="/icons/icon.svg" alt="" class="size-9 rounded-xl"><span class="truncate">{{ config('app.name') }}</span>
+            </a>
+            <x-theme-toggle />
+        </div>
         @if ($writes)<button type="button" class="btn btn-primary mb-3 max-lg:hidden" @click="$store.sheet.open = true"><x-icon name="plus" />Catat transaksi</button>@endif
         <nav aria-label="Menu utama" class="flex flex-col gap-0.5 pb-2">
             @foreach ($nav as [$route, $label, $icon, $match])
@@ -50,9 +53,6 @@
         </nav>
         <div class="mt-auto flex items-center gap-1 border-t border-line pt-3">
             <a href="{{ route('profile') }}" class="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-2 py-1.5 text-sm hover:bg-raised"><x-avatar :profile="auth()->user()->profile" /><span class="min-w-0"><span class="block truncate font-semibold">{{ auth()->user()->greetingName() ?? 'Profil saya' }}</span><span class="block truncate text-xs text-soft">{{ $me->household->name }}, {{ $me->role->name }}</span></span></a>
-            <button type="button" class="icon-btn" x-data="themeToggle" @click="toggle" :aria-label="theme === 'dark' ? 'Pakai mode terang' : 'Pakai mode gelap'">
-                <span x-show="theme === 'dark'"><x-icon name="sun" /></span><span x-show="theme !== 'dark'" x-cloak><x-icon name="moon" /></span>
-            </button>
             <form method="post" action="{{ route('logout') }}">@csrf<button class="icon-btn" aria-label="Keluar"><x-icon name="log-out" /></button></form>
         </div>
     </aside>
